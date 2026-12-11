@@ -38,10 +38,11 @@ def check(root, capture):
                 page.get_by_label("Password").fill("browser-check-password")
                 page.get_by_role("button", name="Register").click()
                 expect(page.get_by_role("heading", name="Upcoming events")).to_be_visible()
+                expect(page.get_by_role("button", name="Book tickets").first).to_be_visible()
                 if capture:
                     page.screenshot(path=str(root/"docs/events.png"))
                 page.get_by_role("button", name="Book tickets").first.click()
-                page.get_by_label("Tickets").fill("2")
+                page.get_by_label("Tickets", exact=True).fill("2")
                 page.get_by_role("button", name="Confirm booking").click()
                 page.get_by_role("button", name="My bookings", exact=True).click()
                 expect(page.get_by_text("Confirmed", exact=True)).to_be_visible()
