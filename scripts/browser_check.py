@@ -51,6 +51,39 @@ def check(root, capture):
                 page.get_by_role("button", name="Cancel booking").click()
                 page.get_by_role("button", name="Confirm cancellation").click()
                 expect(page.get_by_text("Cancelled", exact=True)).to_be_visible()
+                # The operator promotes an existing account through the local CLI.
+                subprocess.run([sys.executable, "-m", "backend.manage", "promote",
+                                "browser@example.org"], cwd=root, env=env, check=True)
+                page.get_by_role("button", name="Sign out").click()
+                page.get_by_label("Email").fill("browser@example.org")
+                page.get_by_label("Password").fill("browser-check-password")
+                page.get_by_role("button", name="Sign in", exact=True).click()
+                page.get_by_role("button", name="Add event").click()
+                modal = page.get_by_role("dialog")
+                for label, value in {
+                    "Event code":"CHECK-01", "Name":"Late Set", "Venue":"Studio",
+                    "Category":"Concert", "Starts at (local time)":"2099-01-01T19:30",
+                    "Ticket price (₹)":"12.50", "Available seats":"0"
+                }.items():
+                    modal.get_by_label(label, exact=True).fill(value)
+                modal.get_by_role("button", name="Save").click()
+                page.get_by_label("Event name").fill("Late Set")
+                page.get_by_role("button", name="Search", exact=True).click()
+                card = page.get_by_role("article").filter(has_text="Late Set")
+                expect(card.get_by_role("button", name="Book tickets")).to_be_disabled()
+                card.get_by_role("button", name="Add seats").click()
+                modal.get_by_label("Seats to add").fill("3")
+                modal.get_by_role("button", name="Save").click()
+                expect(card.get_by_role("button", name="Book tickets")).to_be_enabled()
+                card.get_by_role("button", name="Edit", exact=True).click()
+                modal.get_by_label("Venue", exact=True).fill("City Studio")
+                modal.get_by_role("button", name="Save").click()
+                expect(card.get_by_text("City Studio", exact=True)).to_be_visible()
+                page.set_viewport_size({"width":390, "height":844})
+                assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+                card.get_by_role("button", name="Delete", exact=True).click()
+                modal.get_by_role("button", name="Confirm deletion").click()
+                expect(page.get_by_text("No upcoming events match your search.")).to_be_visible()
                 browser.close()
         finally:
             server.terminate()
@@ -61,4 +94,4 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--capture", action="store_true")
     check(Path(__file__).resolve().parents[1], parser.parse_args().capture)
-    print("PASS: register, discover, book two tickets, inspect and cancel")
+    print("PASS: register, discover, book two tickets, inspect and cancel; sign in as admin, add, filter, restock, edit and delete at mobile width")
