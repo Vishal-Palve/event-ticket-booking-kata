@@ -31,3 +31,8 @@ def initialize(path):
         db.execute("""CREATE TABLE IF NOT EXISTS sessions (
             digest TEXT PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users,
             expires TEXT NOT NULL)""")
+        db.execute("""CREATE TABLE IF NOT EXISTS events (
+            id INTEGER PRIMARY KEY, code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            name TEXT NOT NULL, venue TEXT NOT NULL, category TEXT NOT NULL,
+            starts_at TEXT NOT NULL, price_paise INTEGER NOT NULL CHECK(price_paise>=0),
+            seats INTEGER NOT NULL CHECK(seats BETWEEN 0 AND 1000000))""")
