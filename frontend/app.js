@@ -1,3 +1,4 @@
+function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
   useEffect,
   useRef,
@@ -143,6 +144,20 @@ function Auth({
 function Filters({
   apply
 }) {
+  const [fields, setFields] = useState({});
+  function input(name) {
+    return {
+      name,
+      value: fields[name] || "",
+      onChange: event => {
+        const value = event.target.value;
+        setFields(previous => ({
+          ...previous,
+          [name]: value
+        }));
+      }
+    };
+  }
   function submit(e) {
     e.preventDefault();
     const params = new URLSearchParams();
@@ -160,20 +175,20 @@ function Filters({
     onSubmit: submit
   }, /*#__PURE__*/React.createElement("div", {
     className: "searchrow"
-  }, /*#__PURE__*/React.createElement(Field, {
-    label: "Event name",
-    name: "name",
+  }, /*#__PURE__*/React.createElement(Field, _extends({
+    label: "Event name"
+  }, input("name"), {
     placeholder: "Search by event name"
-  }), /*#__PURE__*/React.createElement(Field, {
-    label: "Venue",
-    name: "venue",
+  })), /*#__PURE__*/React.createElement(Field, _extends({
+    label: "Venue"
+  }, input("venue"), {
     placeholder: "Any venue"
-  }), /*#__PURE__*/React.createElement(Field, {
-    label: "Category",
-    name: "category",
+  })), /*#__PURE__*/React.createElement(Field, _extends({
+    label: "Category"
+  }, input("category"), {
     list: "categories",
     placeholder: "All categories"
-  }), /*#__PURE__*/React.createElement("datalist", {
+  })), /*#__PURE__*/React.createElement("datalist", {
     id: "categories"
   }, ["Concert", "Conference", "Sports", "Theatre"].map(c => /*#__PURE__*/React.createElement("option", {
     key: c
@@ -181,29 +196,28 @@ function Filters({
     className: "secondary"
   }, "Search")), /*#__PURE__*/React.createElement("details", null, /*#__PURE__*/React.createElement("summary", null, "Date and price filters"), /*#__PURE__*/React.createElement("div", {
     className: "range"
-  }, /*#__PURE__*/React.createElement(Field, {
+  }, /*#__PURE__*/React.createElement(Field, _extends({
     type: "date",
-    label: "From date",
-    name: "date_from"
-  }), /*#__PURE__*/React.createElement(Field, {
+    label: "From date"
+  }, input("date_from"))), /*#__PURE__*/React.createElement(Field, _extends({
     type: "date",
-    label: "Through date",
-    name: "date_to"
-  }), /*#__PURE__*/React.createElement(Field, {
+    label: "Through date"
+  }, input("date_to"))), /*#__PURE__*/React.createElement(Field, _extends({
     type: "number",
     min: "0",
     step: ".01",
-    label: "Min price (\u20B9)",
-    name: "min_price"
-  }), /*#__PURE__*/React.createElement(Field, {
+    label: "Min price (\u20B9)"
+  }, input("min_price"))), /*#__PURE__*/React.createElement(Field, _extends({
     type: "number",
     min: "0",
     step: ".01",
-    label: "Max price (\u20B9)",
-    name: "max_price"
-  }), /*#__PURE__*/React.createElement("button", {
-    type: "reset",
-    onClick: () => apply("")
+    label: "Max price (\u20B9)"
+  }, input("max_price"))), /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    onClick: () => {
+      setFields({});
+      apply("");
+    }
   }, "Reset filters"))));
 }
 function EventCard({

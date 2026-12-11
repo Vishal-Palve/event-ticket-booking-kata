@@ -143,6 +143,17 @@ function Auth({ enter }) {
   );
 }
 function Filters({ apply }) {
+  const [fields, setFields] = useState({});
+  function input(name) {
+    return {
+      name,
+      value: fields[name] || "",
+      onChange: (event) => {
+        const value = event.target.value;
+        setFields((previous) => ({ ...previous, [name]: value }));
+      },
+    };
+  }
   function submit(e) {
     e.preventDefault();
     const params = new URLSearchParams();
@@ -163,13 +174,13 @@ function Filters({ apply }) {
       <div className="searchrow">
         <Field
           label="Event name"
-          name="name"
+          {...input("name")}
           placeholder="Search by event name"
         />
-        <Field label="Venue" name="venue" placeholder="Any venue" />
+        <Field label="Venue" {...input("venue")} placeholder="Any venue" />
         <Field
           label="Category"
-          name="category"
+          {...input("category")}
           list="categories"
           placeholder="All categories"
         />
@@ -183,23 +194,29 @@ function Filters({ apply }) {
       <details>
         <summary>Date and price filters</summary>
         <div className="range">
-          <Field type="date" label="From date" name="date_from" />
-          <Field type="date" label="Through date" name="date_to" />
+          <Field type="date" label="From date" {...input("date_from")} />
+          <Field type="date" label="Through date" {...input("date_to")} />
           <Field
             type="number"
             min="0"
             step=".01"
             label="Min price (₹)"
-            name="min_price"
+            {...input("min_price")}
           />
           <Field
             type="number"
             min="0"
             step=".01"
             label="Max price (₹)"
-            name="max_price"
+            {...input("max_price")}
           />
-          <button type="reset" onClick={() => apply("")}>
+          <button
+            type="button"
+            onClick={() => {
+              setFields({});
+              apply("");
+            }}
+          >
             Reset filters
           </button>
         </div>

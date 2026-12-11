@@ -67,8 +67,11 @@ def check(root, capture):
                 }.items():
                     modal.get_by_label(label, exact=True).fill(value)
                 modal.get_by_role("button", name="Save").click()
+                expect(modal).to_have_count(0)
+                expect(page.get_by_role("status")).to_have_text("Event added.")
                 page.get_by_label("Event name").fill("Late Set")
                 page.get_by_role("button", name="Search", exact=True).click()
+                expect(page.get_by_role("article")).to_have_count(1)
                 card = page.get_by_role("article").filter(has_text="Late Set")
                 expect(card.get_by_role("button", name="Book tickets")).to_be_disabled()
                 page.get_by_role("button", name="My bookings", exact=True).click()
