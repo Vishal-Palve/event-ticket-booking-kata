@@ -114,5 +114,7 @@ def add_seats(event_id: int, data: Seats, request: Request):
 def delete(event_id: int, request: Request):
     with connection(request.app.state.path, write=True) as db:
         event_row(db, event_id)
+        if db.execute("SELECT 1 FROM bookings WHERE event_id=? LIMIT 1", (event_id,)).fetchone():
+            raise HTTPException(409, "Events with booking history cannot be deleted")
         db.execute("DELETE FROM events WHERE id=?", (event_id,))
     return Response(status_code=204)

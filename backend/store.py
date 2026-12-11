@@ -35,4 +35,9 @@ def initialize(path):
             id INTEGER PRIMARY KEY, code TEXT NOT NULL UNIQUE COLLATE NOCASE,
             name TEXT NOT NULL, venue TEXT NOT NULL, category TEXT NOT NULL,
             starts_at TEXT NOT NULL, price_paise INTEGER NOT NULL CHECK(price_paise>=0),
-            seats INTEGER NOT NULL CHECK(seats BETWEEN 0 AND 1000000))""")
+            seats INTEGER NOT NULL CHECK(seats>=0))""")
+        db.execute("""CREATE TABLE IF NOT EXISTS bookings (
+            id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users,
+            event_id INTEGER NOT NULL REFERENCES events, tickets INTEGER NOT NULL CHECK(tickets>0),
+            total_paise INTEGER NOT NULL, booked_at TEXT NOT NULL,
+            status TEXT NOT NULL CHECK(status IN ('confirmed','cancelled')))""")
