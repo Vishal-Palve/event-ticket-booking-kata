@@ -1,9 +1,7 @@
-import os
 import tempfile
 import unittest
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime, timedelta
-from unittest.mock import patch
 
 from fastapi.testclient import TestClient
 from backend.api import create_app

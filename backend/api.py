@@ -1,4 +1,4 @@
-from fastapi import Depends, FastAPI
+from fastapi import FastAPI
 from .auth import router
 from .bookings import router as bookings_router
 from .events import router as events_router
