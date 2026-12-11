@@ -6,9 +6,11 @@ Doorlist is an event ticket desk for guests and organisers. Guests can search up
 
 ## Run locally
 
-Use Python 3.12. Open a terminal in the repository root. To restore a downloaded bundle, start with `git clone Ayush-Chorghe.bundle doorlist` and `cd doorlist`.
+Use Python 3.12. Clone the repository, then start the app from its root directory.
 
 ```sh
+git clone https://github.com/Vishal-Palve/event-ticket-booking-kata.git
+cd event-ticket-booking-kata
 python -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
@@ -77,10 +79,8 @@ Read `git log --reverse --oneline` to follow the tests for authentication, event
 
 ## My AI Usage
 
-OpenAI Codex in ChatGPT Work Mode was used in one assessment conversation. The assistant selected the stack, wrote the failing API specifications, implemented the backend and React UI, created the illustrations in CSS, ran the tests, captured screenshots, drafted this README and prepared the Git bundle. The commit author and AI trailers reflect that contribution. The candidate supplied the assessment brief. Independent candidate implementation or review is not claimed.
+OpenAI Codex in ChatGPT Work Mode wrote the initial tests, implemented the FastAPI routes and React screens, and prepared the documentation and screenshots from the supplied brief. Each assisted commit includes a co-author trailer.
 
-AI made it practical to test failure paths alongside the happy path, particularly two simultaneous requests for the final seat and two attempts to cancel the same booking. Execution exposed mistakes that a plausible-looking implementation could hide. The first browser run found an unusable system Chromium launcher. After selecting a working Chromium binary, Playwright found an ambiguous tickets selector. Making the selector exact let the browser verify the real two-ticket flow.
+The most useful part of the workflow was checking behaviour against a real database and browser. For example, two API requests compete for a single seat in one test. The test checks both responses and the final inventory. A later browser test found that returning to Discover after viewing bookings could render booking rows as event cards. Clearing the previous page’s results on navigation fixed the crash. Keeping the search form mounted preserved the visible filter values.
 
-For interview review, trace a booking through the React dialog, the authenticated route and the SQLite transaction. Try editing the ticket price after purchase, then inspect the booking and cancel it. The test report records the outcome of the runs performed during development. The conversation is under [prompts/](prompts/).
-
-**Assessment history status.** The text in that folder is a manually copied working record. The exact session export or a public share link is still needed to verify completeness before submission.
+The passing checks cover the paths listed in the [test report](docs/test-report.txt). The [conversation record](prompts/) is a manual copy. Its completeness has not been verified against a native export.

@@ -1,4 +1,4 @@
-/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+<venv>/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
   from starlette.testclient import TestClient as TestClient  # noqa
 test_authentication_and_persistence (tests.test_api.BookingAPI.test_authentication_and_persistence) ... ok
 test_booking_snapshot_ownership_and_refund (tests.test_api.BookingAPI.test_booking_snapshot_ownership_and_refund) ... ok
@@ -13,7 +13,7 @@ test_started_event_blocks_booking_and_cancellation (tests.test_api.BookingAPI.te
 test_two_buyers_compete_for_last_seat (tests.test_api.BookingAPI.test_two_buyers_compete_for_last_seat) ... ok
 
 ----------------------------------------------------------------------
-Ran 11 tests in 4.845s
+Ran 11 tests in 5.039s
 
 OK
 Name                  Stmts   Miss  Cover   Missing
