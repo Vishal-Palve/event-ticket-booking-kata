@@ -95,3 +95,55 @@ class BookingAPI(unittest.TestCase):
         for key, value in {"date_from":instant(4), "min_price":50000}.items():
             rows = self.client.get("/api/events/search", params={key:value}, headers=self.user).json()
             self.assertEqual([r["code"] for r in rows], ["LATE"])
+
+    def test_booking_snapshot_ownership_and_refund(self):
+        admin = self.admin()
+        event_id = self.create(admin)
+        path = f"/api/events/{event_id}"
+        booking = self.client.post(path+"/book", headers=self.user, json={"tickets":2})
+        self.assertEqual(booking.status_code, 201)
+        cancel = f"/api/bookings/{booking.json()['id']}/cancel"
+        self.client.put(path, headers=admin, json={k:v for k,v in
+            self.event(price_paise=20000).items() if k != "seats"})
+        self.assertEqual(self.client.get("/api/bookings/me", headers=admin).json(), [])
+        record, = self.client.get("/api/bookings/me", headers=self.user).json()
+        self.assertEqual((record["total_paise"], record["tickets"], record["status"]),
+                         (25100, 2, "confirmed"))
+        self.assertIsNotNone(datetime.fromisoformat(record["booked_at"]).tzinfo)
+        self.assertEqual(self.client.post(cancel, headers=admin).status_code, 403)
+        self.assertEqual(self.client.delete(path, headers=admin).status_code, 409)
+        self.assertEqual(self.client.post(cancel, headers=self.user).json()["status"], "cancelled")
+        self.assertEqual(self.client.post(cancel, headers=self.user).status_code, 409)
+        self.assertEqual(self.client.get("/api/events", headers=self.user).json()[0]["seats"], 4)
+
+    def test_invalid_ticket_counts_leave_inventory_untouched(self):
+        event_id = self.create(self.admin())
+        for tickets in [0, -1, 1.5, True, "2", None, 5]:
+            with self.subTest(tickets=tickets):
+                result = self.client.post(f"/api/events/{event_id}/book",
+                                          json={"tickets":tickets}, headers=self.user)
+                self.assertIn(result.status_code, [409, 422])
+        self.assertEqual(self.client.get("/api/events", headers=self.user).json()[0]["seats"], 4)
+        self.assertEqual(self.client.get("/api/bookings/me", headers=self.user).json(), [])
+
+    def test_started_event_blocks_booking_and_cancellation(self):
+        admin = self.admin()
+        path = f"/api/events/{self.create(admin)}"
+        book = lambda: self.client.post(path+"/book", headers=self.user, json={"tickets":1})
+        booking_id = book().json()["id"]
+        data = self.event(starts_at=instant(-1))
+        del data["seats"]
+        self.client.put(path, json=data, headers=admin)
+        self.assertEqual(book().status_code, 409)
+        self.assertEqual(self.client.post(f"/api/bookings/{booking_id}/cancel",
+                                         headers=self.user).status_code, 409)
+
+    def test_two_buyers_compete_for_last_seat(self):
+        event_id = self.create(self.admin(), seats=1)
+        buyers = [self.user, self.register("second@example.org")]
+        def buy(headers):
+            return self.client.post(f"/api/events/{event_id}/book", headers=headers,
+                                    json={"tickets":1}).status_code
+        with ThreadPoolExecutor(max_workers=2) as workers:
+            self.assertEqual(sorted(workers.map(buy, buyers)), [201, 409])
+        self.assertEqual(self.client.get("/api/events", headers=self.user).json()[0]["seats"], 0)
