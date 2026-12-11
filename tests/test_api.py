@@ -145,3 +145,42 @@ class BookingAPI(unittest.TestCase):
         with ThreadPoolExecutor(max_workers=2) as workers:
             self.assertEqual(sorted(workers.map(buy, buyers)), [201, 409])
         self.assertEqual(self.client.get("/api/events", headers=self.user).json()[0]["seats"], 0)
+
+    def test_missing_resources_and_invalid_filters(self):
+        admin = self.admin()
+        for method, url, data, headers in [
+            ("post", "/api/bookings/991/cancel", None, self.user),
+            ("post", "/api/events/991/book", {"tickets":1}, self.user),
+            ("delete", "/api/events/991", None, admin),
+            ("put", "/api/events/991", self.event(), admin)
+        ]:
+            with self.subTest(url=url, method=method):
+                self.assertEqual(self.client.request(method, url, json=data,
+                                                     headers=headers).status_code, 404)
+        self.assertEqual(self.client.get("/api/events/search?min_price=20&max_price=10",
+                                         headers=self.user).status_code, 422)
+
+    def test_invalid_inventory_changes_do_not_mutate_event(self):
+        admin = self.admin()
+        event_id = self.create(admin, seats=1000000)
+        path = f"/api/events/{event_id}"
+        for seats in [-1, 0, True, 1.25, 1]:
+            with self.subTest(seats=seats):
+                self.assertEqual(self.client.post(path+"/add-seats", json={"seats":seats},
+                                                  headers=admin).status_code, 422)
+        for changes in [{"price_paise":-1}, {"seats":-1}, {"starts_at":"2030-01-01T10:00"},
+                        {"name":"  "}, {"code":"two words"}]:
+            self.assertEqual(self.client.put(path, json=self.event(**changes),
+                                             headers=admin).status_code, 422)
+        row, = self.client.get("/api/events", headers=self.user).json()
+        self.assertEqual(row["seats"], 1000000)
+
+    def test_concurrent_cancellations_restore_inventory_once(self):
+        path = f"/api/events/{self.create(self.admin(), seats=1)}"
+        booking = self.client.post(path+"/book", json={"tickets":1}, headers=self.user).json()
+        def cancel(_):
+            return self.client.post(f"/api/bookings/{booking['id']}/cancel",
+                                    headers=self.user).status_code
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            self.assertEqual(sorted(pool.map(cancel, range(2))), [200, 409])
+        self.assertEqual(self.client.get("/api/events", headers=self.user).json()[0]["seats"], 1)
