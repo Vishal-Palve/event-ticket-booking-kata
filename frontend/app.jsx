@@ -1,6 +1,7 @@
 const {useEffect, useRef, useState} = React;
 const money = paise => new Intl.NumberFormat('en-IN', {style:'currency', currency:'INR',
   minimumFractionDigits: paise % 100 ? 2 : 0}).format(paise / 100);
+const ticketCount = count => count + (count === 1 ? ' ticket' : ' tickets');
 const when = value => new Date(value).toLocaleString('en-IN', {day:'numeric', month:'short',
   year:'numeric', hour:'numeric', minute:'2-digit'});
 const localTime = value => {
@@ -51,7 +52,7 @@ function Auth({enter}) {
   return <div className="auth-wrap"><Brand/><main className="auth">
     <Poster event={{category:'Concert',code:'DOORLIST / ADMIT ONE'}}/>
     <form onSubmit={submit}><h1>{register?'Create your account':'Welcome back'}</h1>
-    <p className="muted">Sign in to discover events and manage your tickets.</p>
+    {register && <p className="muted">Use at least 8 characters for your password.</p>}
     <Field label="Email" name="email" type="email" required autoComplete="email"/>
     <Field label="Password" name="password" type="password" minLength="8" required
       autoComplete={register?'new-password':'current-password'}/>
@@ -140,7 +141,7 @@ function Modal({action,close,perform}) {
       type="number" min="1" max={type==='book'?item.seats:1000000} value={qty}
       onChange={e=>setQty(e.target.value)} required/>}
     {type==='book' && <p className="price">Total <b>{money(item.price_paise*Number(qty))}</b></p>}
-    {type==='cancel' && <p>This returns {item.tickets} ticket(s) to the event.</p>}
+    {type==='cancel' && <p>This returns {ticketCount(item.tickets)} to the event.</p>}
     {error && <p role="alert">{error}</p>}
     <div className="actions"><button type="button" disabled={busy} onClick={close}>Close</button>
     <button className="primary" disabled={busy}>{({book:'Confirm booking',cancel:'Confirm cancellation',
@@ -162,7 +163,12 @@ function Dashboard({session,exit}) {
   },[page,filters,revision,session.token]);
   const manage=session.role==='admin';
   const open=(type,item={})=>{setNotice('');setAction({type,item});};
-  function nav(target){setPage(target);setNotice('');}
+  function nav(target) {
+    if (target === page) return;
+    setItems(null);
+    setPage(target);
+    setNotice('');
+  }
   async function perform(path,method,data) {
     try {await api(path,session.token,method,data);}
     catch(err){if(err.status===401)exit();throw err;}
@@ -176,9 +182,9 @@ function Dashboard({session,exit}) {
     <button className="signout" onClick={exit}>Sign out</button></div></header>
     <main className="shell main"><div className="titleline"><div>
     <h1>{page==='events'?'Upcoming events':'My bookings'}</h1>
-    <p className="muted">{page==='events'?'Find your next concert, conversation or curtain call.':'Your tickets, booking details and cancellations.'}</p></div>
+    </div>
     {manage && page==='events' && <button className="primary" onClick={()=>open('new')}>Add event</button>}</div>
-    {page==='events' && <Filters apply={apply}/>}
+    <div hidden={page!=='events'}><Filters apply={apply}/></div>
     {notice && <p role="status" className="notice">{notice}</p>}
     {error ? <p role="alert">{error} <button onClick={()=>reload(v=>v+1)}>Retry</button></p> :
      items===null ? <p>Loading…</p> : items.length===0 ?
@@ -188,7 +194,7 @@ function Dashboard({session,exit}) {
      <div className="tickets">{items.map(b=><article className="ticket" key={b.id}>
        <div className="stub"><small>BOOKING</small><b>#{String(b.id).padStart(4,'0')}</b></div>
        <div><small>{when(b.starts_at)}</small><h2>{b.name}</h2><p>{b.venue}</p>
-       <p>{b.tickets} ticket(s) · {money(b.total_paise)} · Booked {when(b.booked_at)}</p></div>
+       <p>{ticketCount(b.tickets)} · {money(b.total_paise)} · Booked {when(b.booked_at)}</p></div>
        <div className="ticket-end"><strong>{b.status==='confirmed'?'Confirmed':'Cancelled'}</strong>
        {b.status==='confirmed' && Date.parse(b.starts_at)>clock &&
        <button className="link" onClick={()=>open('cancel',b)}>Cancel booking</button>}</div></article>)}</div>}

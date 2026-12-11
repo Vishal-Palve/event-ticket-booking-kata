@@ -8,6 +8,7 @@ const money = paise => new Intl.NumberFormat('en-IN', {
   currency: 'INR',
   minimumFractionDigits: paise % 100 ? 2 : 0
 }).format(paise / 100);
+const ticketCount = count => count + (count === 1 ? ' ticket' : ' tickets');
 const when = value => new Date(value).toLocaleString('en-IN', {
   day: 'numeric',
   month: 'short',
@@ -110,9 +111,9 @@ function Auth({
     }
   }), /*#__PURE__*/React.createElement("form", {
     onSubmit: submit
-  }, /*#__PURE__*/React.createElement("h1", null, register ? 'Create your account' : 'Welcome back'), /*#__PURE__*/React.createElement("p", {
+  }, /*#__PURE__*/React.createElement("h1", null, register ? 'Create your account' : 'Welcome back'), register && /*#__PURE__*/React.createElement("p", {
     className: "muted"
-  }, "Sign in to discover events and manage your tickets."), /*#__PURE__*/React.createElement(Field, {
+  }, "Use at least 8 characters for your password."), /*#__PURE__*/React.createElement(Field, {
     label: "Email",
     name: "email",
     type: "email",
@@ -340,7 +341,7 @@ function Modal({
     required: true
   }), type === 'book' && /*#__PURE__*/React.createElement("p", {
     className: "price"
-  }, "Total ", /*#__PURE__*/React.createElement("b", null, money(item.price_paise * Number(qty)))), type === 'cancel' && /*#__PURE__*/React.createElement("p", null, "This returns ", item.tickets, " ticket(s) to the event."), error && /*#__PURE__*/React.createElement("p", {
+  }, "Total ", /*#__PURE__*/React.createElement("b", null, money(item.price_paise * Number(qty)))), type === 'cancel' && /*#__PURE__*/React.createElement("p", null, "This returns ", ticketCount(item.tickets), " to the event."), error && /*#__PURE__*/React.createElement("p", {
     role: "alert"
   }, error), /*#__PURE__*/React.createElement("div", {
     className: "actions"
@@ -392,6 +393,8 @@ function Dashboard({
     });
   };
   function nav(target) {
+    if (target === page) return;
+    setItems(null);
     setPage(target);
     setNotice('');
   }
@@ -427,14 +430,14 @@ function Dashboard({
     className: "shell main"
   }, /*#__PURE__*/React.createElement("div", {
     className: "titleline"
-  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h1", null, page === 'events' ? 'Upcoming events' : 'My bookings'), /*#__PURE__*/React.createElement("p", {
-    className: "muted"
-  }, page === 'events' ? 'Find your next concert, conversation or curtain call.' : 'Your tickets, booking details and cancellations.')), manage && page === 'events' && /*#__PURE__*/React.createElement("button", {
+  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h1", null, page === 'events' ? 'Upcoming events' : 'My bookings')), manage && page === 'events' && /*#__PURE__*/React.createElement("button", {
     className: "primary",
     onClick: () => open('new')
-  }, "Add event")), page === 'events' && /*#__PURE__*/React.createElement(Filters, {
+  }, "Add event")), /*#__PURE__*/React.createElement("div", {
+    hidden: page !== 'events'
+  }, /*#__PURE__*/React.createElement(Filters, {
     apply: apply
-  }), notice && /*#__PURE__*/React.createElement("p", {
+  })), notice && /*#__PURE__*/React.createElement("p", {
     role: "status",
     className: "notice"
   }, notice), error ? /*#__PURE__*/React.createElement("p", {
@@ -458,7 +461,7 @@ function Dashboard({
     key: b.id
   }, /*#__PURE__*/React.createElement("div", {
     className: "stub"
-  }, /*#__PURE__*/React.createElement("small", null, "BOOKING"), /*#__PURE__*/React.createElement("b", null, "#", String(b.id).padStart(4, '0'))), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("small", null, when(b.starts_at)), /*#__PURE__*/React.createElement("h2", null, b.name), /*#__PURE__*/React.createElement("p", null, b.venue), /*#__PURE__*/React.createElement("p", null, b.tickets, " ticket(s) \xB7 ", money(b.total_paise), " \xB7 Booked ", when(b.booked_at))), /*#__PURE__*/React.createElement("div", {
+  }, /*#__PURE__*/React.createElement("small", null, "BOOKING"), /*#__PURE__*/React.createElement("b", null, "#", String(b.id).padStart(4, '0'))), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("small", null, when(b.starts_at)), /*#__PURE__*/React.createElement("h2", null, b.name), /*#__PURE__*/React.createElement("p", null, b.venue), /*#__PURE__*/React.createElement("p", null, ticketCount(b.tickets), " \xB7 ", money(b.total_paise), " \xB7 Booked ", when(b.booked_at))), /*#__PURE__*/React.createElement("div", {
     className: "ticket-end"
   }, /*#__PURE__*/React.createElement("strong", null, b.status === 'confirmed' ? 'Confirmed' : 'Cancelled'), b.status === 'confirmed' && Date.parse(b.starts_at) > clock && /*#__PURE__*/React.createElement("button", {
     className: "link",
